@@ -1,0 +1,51 @@
+/////////////////////////////////////////////////////////////////////////////
+//                           *REGRA DE COLORAÇÃO*                          //
+//                            ARENA TRADER XP V1                           //
+//                         by CLUBE DO ROBÔ TRADER                         //
+//                       www.youtube.com/@clubedorobo                      //
+//                      www.instagram.com/danilo.profit                    //
+//                  CONNECT: https://rebrand.ly/cdr_connect                //
+/////////////////////////////////////////////////////////////////////////////
+
+PARAMETRO
+  Periodo(21);
+  ProxPontos(50.0);
+  Ampli(1.3);
+  PeriodoAmplitude(3);
+   
+VAR
+  mm : real;
+  sinalC, sinalV : booleano;
+  candlePosProx, candleNegProx : booleano;
+  ampCandle, mmAmpCandle : real;
+  amplValida : booleano;
+  mmAmpVolume : real;
+  amplValidaVolume : booleano;
+
+INICIO
+  //RECEBER INDICADOR
+  mm := mediaExp(Periodo,fechamento);
+
+  //DEFINIÇÃO DE REGRAS
+  //1
+  candlePosProx := (fechamento > abertura) e (abs(minima - mm) <= ProxPontos); 
+  
+  candleNegProx := (fechamento < abertura) e (abs(maxima - mm) <= ProxPontos); 
+
+  //2
+  ampCandle := Range;
+  mmAmpCandle := media(PeriodoAmplitude,ampCandle);
+  amplValida := ampCandle > (Ampli * mmAmpCandle); 
+
+  //3
+  mmAmpVolume := media(PeriodoAmplitude,volume);
+  amplValidaVolume := volume > (Ampli * mmAmpVolume);
+
+  //SINAIS DE ENTRADA
+  sinalC := (candlePosProx) e (amplValida) e (amplValidaVolume);
+  sinalV := (candleNegProx) e (amplValida) e (amplValidaVolume);
+
+  //COLORAÇÃO
+  se sinalC entao PaintBar(clverdelimao)
+  senao se sinalV entao PaintBar(clvermelho);
+FIM;
